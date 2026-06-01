@@ -1,0 +1,24 @@
+[submodule "third_party/RoIAlign.pytorch"]
+	path = third_party/RoIAlign.pytorch
+	url = https://github.com/longcw/RoIAlign.pytorch.git
+[submodule "third_party/multi-view-evaluation"]
+	path = third_party/multi-view-evaluation
+	url = https://github.com/ETH3D/multi-view-evaluation.git
+[submodule "third_party/Hierarchical_Localization"]
+	path = third_party/Hierarchical_Localization
+	url = https://github.com/hxy-123/Hierarchical_Localization.git
+[submodule "third_party/LightGlue"]
+	path = third_party/LightGlue
+	url = git@github.com:IceTea-CV/LightGlue.git
+[submodule "third_party/colmap_311"]
+	path = third_party/colmap_311
+	url = git@github.com:IceTea-CV/colmap_311.git
+[submodule "third_party/hloc_pycolmap"]
+	path = third_party/hloc_pycolmap
+	url = git@github.com:IceTea-CV/hloc_pycolmap.git
+[submodule "third_party/RoMa"]
+	path = third_party/RoMa
+	url = git@github.com:IceTea-CV/RoMa.git
+[submodule "third_party/DKM"]
+	path = third_party/DKM
+	url = git@github.com:IceTea-CV/DKM.git
