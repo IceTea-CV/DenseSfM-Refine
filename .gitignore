@@ -1,5 +1,8 @@
 # Dataset
 SfM_dataset/*/
+*.tar
+*.tar.gz
+*.zip
 
 # Third-party dependencies (install separately)
 ceres-solver/
