@@ -12,8 +12,8 @@ The Gaussian Splatting-based track extension proposed in the paper is not includ
 ### 0. Clone the repository
 
 ```bash
-git clone --recursive https://github.com/<your-org>/DenseSfM.git
-cd DenseSfM
+git clone --recursive https://github.com/IceTea-CV/DenseSfM-Refine.git
+cd DenseSfM-Refine
 ```
 
 The `--recursive` flag is required to fetch the `third_party/RoIAlign.pytorch` submodule.
@@ -33,14 +33,25 @@ pip install torch==2.5.1+cu118 torchvision==0.20.1+cu118 torchaudio==2.5.1+cu118
 pip install -r requirements.txt
 ```
 
-### 3. RoIAlign (CUDA extension)
+### 3. Pretrained Weight
+
+Download the pretrained model and place it under the `weight/` directory:
+
+- [weight/mv_refinement.ckpt](https://drive.google.com/file/d/16s18nqxEdAP6hyBsXSU-2zs8IjjX4p9o/view?usp=sharing)
+
+```
+weight/
+└── mv_refinement.ckpt
+```
+
+### 4. RoIAlign (CUDA extension)
 
 ```bash
 cd third_party/RoIAlign.pytorch
 pip install .
 ```
 
-### 4. Custom COLMAP Build (required for SfM refinement)
+### 5. Custom COLMAP Build (required for SfM refinement)
 
 The SfM refinement step relies on a custom-patched COLMAP that exposes additional bundle adjustment interfaces.  
 Please follow the COLMAP build instructions from [DetectorFreeSfM](https://github.com/zju3dv/DetectorFreeSfM/blob/main/INSTALL.md).
@@ -133,17 +144,77 @@ See `run_refinement_eth3d_test.sh` for a full example.
 
 ---
 
-## Dataset Structure
+## Custom Dataset
 
-Each scene directory under `dataset_base_dir/dataset_name/` should follow this layout:
+An example scene is available for download — extract it under the `SfM_dataset/` directory:
+
+- [SfM_dataset/custom_dataset](https://drive.google.com/file/d/1vM3GNqdDn_JOxhvMz09qv1Aw8pqX1Baw/view?usp=sharing)
+
+After extraction the layout should look like:
 
 ```
 SfM_dataset/
-└── <dataset_name>/
-    └── <scene_name>/
-        ├── images/          # Input images
-        ├── poses/           # (Optional) Ground-truth or prior camera poses
-        └── intrins/         # (Optional) Prior camera intrinsics (used when use_prior_intrin=True)
+└── custom_dataset/
+    └── scene_example/
+        ├── images/
+        ├── poses/
+        └── intrins/
+```
+
+### Directory structure
+
+```
+SfM_dataset/
+└── custom_dataset/
+    └── scene_example/
+        ├── images/          # Input images (e.g. DSC_0501.JPG, ...)
+        ├── poses/           # (Optional) Per-image camera pose — 4×4 world-to-camera matrix, one .txt per image
+        └── intrins/         # (Optional) Per-image intrinsic matrix — 3×3 K matrix, one .txt per image
+```
+
+To use your own data, follow the same structure with any dataset name and scene name.
+
+`poses/` and `intrins/` are only required when `use_prior_intrin: True` or `triangulation_mode: True`.  
+Each `.txt` filename must match its corresponding image filename (without extension).
+
+**poses format** — 4×4 world-to-camera matrix (row-major):
+```
+r00 r01 r02 t0
+r10 r11 r12 t1
+r20 r21 r22 t2
+0   0   0   1
+```
+
+**intrins format** — 3×3 camera intrinsic matrix:
+```
+fx  0  cx
+0  fy  cy
+0   0   1
+```
+
+### Running on custom data
+
+**Full SfM from scratch** (no prior poses):
+
+```bash
+python run_full.py \
+    --config-name base \
+    "neuralsfm.NEUSFM_coarse_matcher=ALIKED+LightGlue" \
+    "neuralsfm.triangulation_mode=False" \
+    "dataset_name=custom_dataset" \
+    "scene_list=[scene_example]"
+```
+
+**Refinement with prior poses** (triangulation mode):
+
+```bash
+python run_full.py \
+    --config-name base \
+    "neuralsfm.NEUSFM_coarse_matcher=ALIKED+LightGlue" \
+    "neuralsfm.triangulation_mode=True" \
+    "use_prior_intrin=True" \
+    "dataset_name=custom_dataset" \
+    "scene_list=[scene_example]"
 ```
 
 ---
